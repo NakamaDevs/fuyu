@@ -8,3 +8,30 @@ run = ["python3 .nakama/kaicho_delivery.py self-test", "npm run validate"]
 [tasks."git-hooks:install"]
 description = "Install repository commit and branch checks"
 run = "git config core.hooksPath .githooks"
+
+# The checks of this repository. `mise run checks` runs all steps, and each step also runs alone.
+# Koba shows each step with its code, its log, and its time.
+[tasks.checks]
+description = "Run every check of this repository, one by one"
+run = [
+  "mise run checks:setup",
+  "mise run checks:test",
+  "mise run checks:build",
+  "mise run checks:delivery",
+]
+
+[tasks."checks:setup"]
+description = "Get the packages"
+run = "npm ci"
+
+[tasks."checks:test"]
+description = "Run the tests"
+run = "npm test"
+
+[tasks."checks:build"]
+description = "Build the application"
+run = "npm run build"
+
+[tasks."checks:delivery"]
+description = "Test the delivery policy"
+run = "python3 .nakama/kaicho_delivery.py self-test"
